@@ -1,0 +1,199 @@
+' @startuml structure
+' hide circle
+' left to right direction
+' skinparam linetype ortho
+' skinparam packageStyle rectangle
+' skinparam arrowColor DarkGray
+' skinparam classAttributeIconSize 0
+' skinparam classAttributeFontSize 10
+
+
+' ' package GUI {
+' '     class Main <<frame>>
+' ' }
+
+' package "Routing Engine" {
+'     class RoutingEngine
+' }
+
+' package Algorithms {
+'     class Controller{
+'         + choice(double, double, 
+'         double, double, String)
+'         + shouldUseD(double, double, 
+'         double, double)
+'     }
+'     class TimeDependentDijkstra{
+'         + findRoute(double, double, 
+'         double, double, String)  
+'     }
+'     class AStar{
+'         + findRoute(double, double, 
+'         double, double, String)  
+'         - heuristic(Stop, Stop)
+'     }
+'     class RoutingUtils{
+'         + findNearestStop(List<Stop>, double, double)
+'         + distanceMeters(double, double, double, double)
+'         + compact(List<Map<String, Object>> )
+'         + findStopById(List<Stop>, String)
+'     }
+'     class State{
+'         + State(Stop, int, State, String,
+'             Object, int, int, int, int)
+'     }
+' }
+
+' package Testings {
+'   class CSVWriter {
+'     +writeTimeDurationPerTest(allTests: List<Map<String, TripData>>)
+'     +CsvleastUsedStopsPerTest(newColumnData: List<String>)
+'   }
+
+'   class StopRemoval {
+'     +StopRemoval(stopsToRemove: List<String>, bridge: boolean)
+'     -removeStops()
+'     -removeStop(stopId: String)
+'     +reloadOGgraph()
+'   }
+
+'   class Bootstrap {
+'     +Bootstrap(testLoad: TestLoad)
+'     +getManipulatedData(routeStopHolder: List<List<String>>, bootstrappingIterations: int,
+'      stopMatrix: Map<String, Integer>): Map<String, Integer>
+'     -createBootstrapSample(): List<List<String>>
+'     -updateStopCounts(routeMap: List<List<String>>, stopMatrix: Map<String, Integer>)
+'     -calculateStopProbabilities(stopMatrix: Map<String, Integer>, bootstrappingIterations: int): Map<String, Double>
+'   }
+
+'   class RandomizeParam {
+'     +RandomizeParam()
+'     +start(): GeoPosition
+'     +end(): GeoPosition
+'     +time(): Time
+'   }
+
+'   class WeightedGrid {
+'     +WeightedGrid()
+'     -initializePOIs()
+'     -initializeDensityGrid()
+'     -createGrid()
+'     +getRandomWeightedPoint(): GeoPosition
+'     -getRandomCell(): GeoPosition
+'     -getRandomPointInCell(cellCenter: GeoPosition): GeoPosition
+'   }
+
+'   class TestStart {
+'     +start()
+'     -sampleCreator(testNum: int)
+'     -initializeTuplePoints(testNum: int)
+'     -genRoute()
+'   }
+' }
+
+' package Graph {
+'     class Graph
+'     class Node
+'     class Edge
+' }
+
+' package Objects.TestingObj {
+'     class DensityCell
+'     class POI
+'     class TripfTuple
+'     class TripData
+' }
+
+' package Objects.GTFSObj{
+'   class Stop
+'   class Route
+'   class Trip
+'   class StopTimes
+' }
+
+' package Database {
+'     class GTFSToSQLite
+'     class GTFSExtract
+'     class CreateDB
+'     class Queries
+' }
+' package GUI.Pages {
+'   class TestLoad
+' }
+
+' ' ---------------------  Dependencies  ----------------------
+' ' Main --> RoutingEngine
+' RoutingEngine --> Controller
+' RoutingEngine --> Queries
+' Controller --> TimeDependentDijkstra
+' Controller --> AStar
+' RoutingUtils <-[dashed]-  TimeDependentDijkstra
+' RoutingUtils <-[dashed]-  AStar
+' State <-[dashed]-  TimeDependentDijkstra
+' State <-[dashed]-  AStar
+' TimeDependentDijkstra --> "Graph.Graph"
+' AStar --> "Graph.Graph"
+
+' "Graph.Graph" --> Node
+' "Graph.Graph" --> Edge
+' "Graph.Graph" --> Trip
+' "Graph.Graph" --> StopTimes
+' Node --> Stop
+' Edge --> Route
+
+' RoutingEngine --> GTFSToSQLite
+' GTFSToSQLite --> GTFSExtract
+' GTFSToSQLite --> CreateDB
+
+' CSVWriter --> TripData
+' StopRemoval --> Node
+' StopRemoval --> Edge
+' StopRemoval --> RoutingEngine
+' TestStart --> Queries
+' TestStart --> TripData
+' TestStart --> TripTuple
+' TestStart --> GeoPosition
+' TestStart --> Time
+' RandomizeParam --> GeoPosition
+' RandomizeParam --> Time
+' WeightedGrid --> GeoPosition
+' Bootstrap --> TestLoad
+
+
+' @enduml
+@startuml AbstractStructure
+left to right direction
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam arrowColor DarkGray
+' hide circle
+skinparam classAttributeIconSize 0
+skinparam classAttributeFontSize 10
+
+package "Routing Engine" {
+    class RoutingEngine
+}
+package "Testings" {
+    class StopRemoval
+    class Bootstrap
+    class TestStart
+}
+package "Graph" {
+    class Graph
+}
+package "Database" {
+    class Queries
+}
+package "GUI.Pages" {
+    class TestLoad
+}
+
+RoutingEngine --> Graph
+RoutingEngine --> Queries
+TestStart --> Bootstrap
+TestStart --> StopRemoval
+TestStart --> TestLoad
+StopRemoval --> Graph
+Bootstrap --> TestLoad
+
+@enduml
